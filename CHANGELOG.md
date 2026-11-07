@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-11-07
+
+### Security
+- Docker runtime image bumped to `alpine:3.24` (by @HB9HIL)
+- Fixes GO-2026-6809 (`crypto/x509`). (by @HB9HIL)
+
 ## [0.3.2] - 2026-10-14
 
 ### Chore

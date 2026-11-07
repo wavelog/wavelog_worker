@@ -6,7 +6,7 @@ RUN go mod download
 COPY . .
 RUN go build -ldflags "-X main.version=${VERSION}" -o wavelog_worker .
 
-FROM alpine:3.20
+FROM alpine:3.24
 RUN adduser -D -u 1000 worker
 WORKDIR /app
 COPY --from=build /app/wavelog_worker .
