@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Release binaries are now built with the current stable Go toolchain instead of the version pinned in `go.mod` (Go 1.26.0), fixing several stdlib vulnerabilities (by @HB9HIL)
+
+### Changed
+- Minimum Go version raised to 1.27.5. (by @HB9HIL)
+
+### Added
+- CI runs `govulncheck` on every push and pull request and weekly on Mondays. (by @HB9HIL)
+
+### Chore
+- Dependency updates (by @HB9HIL)
+
 ## [0.3.4] - 2026-12-02
 
 ### Chore

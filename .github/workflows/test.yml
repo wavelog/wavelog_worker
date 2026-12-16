@@ -5,6 +5,8 @@ on:
     branches:
       - master
   pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
 
 jobs:
   test:
@@ -14,10 +16,12 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version: stable
       - name: Vet
         run: go vet ./...
       - name: Test (race detector)
         run: go test -race ./...
       - name: Build
         run: go build ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
