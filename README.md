@@ -364,12 +364,16 @@ docker build --build-arg VERSION=$(git describe --tags --always | sed 's/^v//') 
 
 The Worker runs as its own container in the same Docker network as Wavelog. PHP reaches it via the internal container name; browsers connect through a reverse proxy.
 
+The mounted `config.yaml` must be readable by UID 1000 and needs `internal_bind: "0.0.0.0"` so PHP can reach the internal API. The image is built from `scratch` and contains no shell or `wget`/`curl`, so run health checks against `/readyz` from outside the container.
+
 ```yaml
 wavelog-worker:
   image: ghcr.io/wavelog/wavelog_worker:latest
   ports:
     - "9000:9000"   # browser WebSocket (public)
     # do NOT publish port 9001 — internal only!
+  volumes:
+    - ./config.yaml:/app/config.yaml:ro
 ```
 
 ### Docker Compose (cluster)
@@ -383,17 +387,23 @@ wavelog-worker-1:
   depends_on: [wavelog-cache]
   ports:
     - "9000:9000"   # browser WebSocket (VIP / load balancer target)
+  volumes:
+    - ./config.yaml:/app/config.yaml:ro
 
 wavelog-worker-2:
   image: ghcr.io/wavelog/wavelog_worker:latest
   hostname: worker-2
   depends_on: [wavelog-cache]
   # no host port needed — internal traffic only
+  volumes:
+    - ./config.yaml:/app/config.yaml:ro
 
 wavelog-worker-3:
   image: ghcr.io/wavelog/wavelog_worker:latest
   hostname: worker-3
   depends_on: [wavelog-cache]
+  volumes:
+    - ./config.yaml:/app/config.yaml:ro
 ```
 
 In `worker.php` one URL is enough. Point it at a load balancer in front of port 9001 if you have one, otherwise at any node:

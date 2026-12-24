@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Docker runtime image is now built from `scratch` instead of Alpine. It no longer contains a shell or tools like `wget`, so `docker exec ... sh` and health checks running inside the container stop working. Config mounts and the UID (1000) are unchanged. (by @HB9HIL)
+
+### Fixed
+- Added the missing `config.yaml` mounts to the Docker Compose examples in the README. (by @HB9HIL)
+
 ## [0.3.6] - 2026-12-24
 
 ### Changed
