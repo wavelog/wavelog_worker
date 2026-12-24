@@ -3,7 +3,9 @@ package cluster
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
+	"net/url"
 	"sync/atomic"
 	"time"
 
@@ -70,6 +72,11 @@ type RedisPublisher struct {
 func NewRedisPublisher(redisURL string, mgr *sub.Manager, self Self) (*RedisPublisher, error) {
 	opts, err := redis.ParseURL(redisURL)
 	if err != nil {
+		// url.Error contains the raw URL including the password.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			return nil, errors.New("malformed URL (special characters in the password must be percent-encoded)")
+		}
 		return nil, err
 	}
 	client := redis.NewClient(opts)

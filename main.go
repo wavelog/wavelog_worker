@@ -56,7 +56,9 @@ func main() {
 		if err != nil {
 			log.Fatalf("cluster: invalid redis_url: %v", err)
 		}
-		log.Printf("cluster: redis pub/sub configured (%s)", cfg.RedisURL)
+		// Log address and DB only, the URL may contain a password.
+		opts := rp.Client().Options()
+		log.Printf("cluster: redis pub/sub configured (%s db=%d)", opts.Addr, opts.DB)
 		reg = cluster.NewRedisRegistry(rp.Client(), rp.Context())
 		pub = rp
 	} else {

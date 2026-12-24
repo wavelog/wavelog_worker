@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- The Redis password is no longer written to the log. The startup message and the error for a malformed `redis_url` contained the full URL. If your `redis_url` contains a password, check existing logs and rotate it if necessary. (by @HB9HIL)
+
 ### Changed
 - Docker runtime image is now built from `scratch` instead of Alpine. It no longer contains a shell or tools like `wget`, so `docker exec ... sh` and health checks running inside the container stop working. Config mounts and the UID (1000) are unchanged. (by @HB9HIL)
 

@@ -3,6 +3,7 @@ package cluster
 import (
 	"encoding/json"
 	"sort"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -128,6 +129,18 @@ func TestNoopPublisher(t *testing.T) {
 	nodes := p.Nodes()
 	if len(nodes) != 1 || nodes[0].Name != "a" || !nodes[0].Alive || nodes[0].Version != "test" {
 		t.Fatalf("NoopPublisher.Nodes(): got %+v, want self alive", nodes)
+	}
+}
+
+func TestNewRedisPublisherErrorHidesPassword(t *testing.T) {
+	for _, u := range []string{"redis://user:s3cret%zz@host:6379", "redis://user:s3cret#x@host:6379"} {
+		_, err := NewRedisPublisher(u, sub.NewManager(), testSelf("a"))
+		if err == nil {
+			t.Fatalf("expected error for %q", u)
+		}
+		if strings.Contains(err.Error(), "s3cret") {
+			t.Errorf("error leaks password: %v", err)
+		}
 	}
 }
 
