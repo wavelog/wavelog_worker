@@ -25,3 +25,15 @@ jobs:
         run: go build ./...
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  docker-dev:
+    needs: test
+    if: github.event_name == 'push'
+    # Only the newest commit may move the dev tag
+    concurrency:
+      group: docker-dev
+      cancel-in-progress: true
+    uses: ./.github/workflows/docker-image.yml
+    permissions:
+      contents: read
+      packages: write

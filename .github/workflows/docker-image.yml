@@ -13,7 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       image_name: ${{ steps.lowercase.outputs.image_name }}
+      version: ${{ steps.version.outputs.version }}
     steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+    # Tag build: the tag itself. Branch build: git describe, e.g. 0.3.6-2-g3621cdc
+    - name: Determine version
+      id: version
+      run: |
+        [ "$GITHUB_REF_TYPE" = tag ] && version="$GITHUB_REF_NAME" || version=$(git describe --tags --always)
+        echo "version=${version#v}" >> "$GITHUB_OUTPUT"
     - name: Set lowercase image name
       id: lowercase
       run: echo "image_name=$(echo '${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
@@ -39,13 +49,10 @@ jobs:
       uses: docker/metadata-action@v6
       with:
         images: ${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }}
+        labels: |
+          org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
-    - name: Strip leading v from version
-      id: ver
-      run: echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
-      env:
-        VERSION: ${{ steps.meta.outputs.version }}
     - name: Build and push (amd64)
       id: build
       uses: docker/build-push-action@v7
@@ -53,7 +60,7 @@ jobs:
         context: .
         platforms: linux/amd64
         build-args: |
-          VERSION=${{ steps.ver.outputs.version }}
+          VERSION=${{ needs.prepare.outputs.version }}
         outputs: type=image,name=${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }},push-by-digest=true,name-canonical=true,push=true
         labels: ${{ steps.meta.outputs.labels }}
 
@@ -78,13 +85,10 @@ jobs:
       uses: docker/metadata-action@v6
       with:
         images: ${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }}
+        labels: |
+          org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
-    - name: Strip leading v from version
-      id: ver
-      run: echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
-      env:
-        VERSION: ${{ steps.meta.outputs.version }}
     - name: Build and push (arm64)
       id: build
       uses: docker/build-push-action@v7
@@ -92,7 +96,7 @@ jobs:
         context: .
         platforms: linux/arm64
         build-args: |
-          VERSION=${{ steps.ver.outputs.version }}
+          VERSION=${{ needs.prepare.outputs.version }}
         outputs: type=image,name=${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }},push-by-digest=true,name-canonical=true,push=true
         labels: ${{ steps.meta.outputs.labels }}
 
@@ -117,15 +121,12 @@ jobs:
       uses: docker/metadata-action@v6
       with:
         images: ${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }}
+        labels: |
+          org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
     - name: Set up QEMU
       uses: docker/setup-qemu-action@v4
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
-    - name: Strip leading v from version
-      id: ver
-      run: echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
-      env:
-        VERSION: ${{ steps.meta.outputs.version }}
     - name: Build and push (arm/v7)
       id: build
       uses: docker/build-push-action@v7
@@ -133,7 +134,7 @@ jobs:
         context: .
         platforms: linux/arm/v7
         build-args: |
-          VERSION=${{ steps.ver.outputs.version }}
+          VERSION=${{ needs.prepare.outputs.version }}
         outputs: type=image,name=${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }},push-by-digest=true,name-canonical=true,push=true
         labels: ${{ steps.meta.outputs.labels }}
 
@@ -159,6 +160,10 @@ jobs:
       uses: docker/metadata-action@v6
       with:
         images: ${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }}
+        # event=tag also sets "latest"
+        tags: |
+          type=ref,event=tag
+          type=raw,value=dev,enable=${{ github.ref_type == 'branch' }}
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
     - name: Create and push multi-arch manifest

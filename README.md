@@ -360,6 +360,11 @@ docker build --build-arg VERSION=$(git describe --tags --always | sed 's/^v//') 
 
 ## Deployment
 
+Docker image tags on `ghcr.io/wavelog/wavelog_worker`:
+
+- `latest` and `vX.Y.Z`: releases, built on tag push
+- `dev`: current `master`, built on every push once the tests pass. The reported version comes from `git describe`, e.g. `0.3.6-2-g3621cdc`. Not for production.
+
 ### Docker Compose (single instance)
 
 The Worker runs as its own container in the same Docker network as Wavelog. PHP reaches it via the internal container name; browsers connect through a reverse proxy.
