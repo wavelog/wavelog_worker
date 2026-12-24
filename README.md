@@ -363,7 +363,7 @@ docker build --build-arg VERSION=$(git describe --tags --always | sed 's/^v//') 
 Docker image tags on `ghcr.io/wavelog/wavelog_worker`:
 
 - `latest` and `vX.Y.Z`: releases, built on tag push
-- `dev`: current `master`, built on every push once the tests pass. The reported version comes from `git describe`, e.g. `0.3.6-2-g3621cdc`. Not for production.
+- `dev`: current `master`, built on every push once the tests pass. A release moves it to the same image as `latest`. The reported version comes from `git describe`, e.g. `0.3.6-2-g3621cdc`. Not for production.
 
 ### Docker Compose (single instance)
 

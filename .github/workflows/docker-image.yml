@@ -160,10 +160,10 @@ jobs:
       uses: docker/metadata-action@v6
       with:
         images: ${{ env.REGISTRY }}/${{ needs.prepare.outputs.image_name }}
-        # event=tag also sets "latest"
+        # event=tag also sets "latest". dev is always set, so it equals latest after a release
         tags: |
           type=ref,event=tag
-          type=raw,value=dev,enable=${{ github.ref_type == 'branch' }}
+          type=raw,value=dev
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
     - name: Create and push multi-arch manifest

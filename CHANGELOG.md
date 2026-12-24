@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Redis password is no longer written to the log. The startup message and the error for a malformed `redis_url` contained the full URL. If your `redis_url` contains a password, check existing logs and rotate it if necessary. (by @HB9HIL)
 
 ### Added
-- Every push to `master` now publishes a `dev` Docker image once the tests pass, versioned via `git describe`. `latest` and the version tag are still only published for releases. (by @HB9HIL)
+- Every push to `master` now publishes a `dev` Docker image once the tests pass, versioned via `git describe`. `latest` and the version tag are still only published for releases, which also move `dev` to the same image. (by @HB9HIL)
 
 ### Changed
 - Docker runtime image is now built from `scratch` instead of Alpine. It no longer contains a shell or tools like `wget`, so `docker exec ... sh` and health checks running inside the container stop working. Config mounts and the UID (1000) are unchanged. (by @HB9HIL)
